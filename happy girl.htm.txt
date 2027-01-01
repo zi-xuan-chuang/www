@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milk &amp; Food Store</title>
+  <style>
+    :root {
+      --bg-1: #dff3ff;
+      --bg-2: #f5f0ff;
+      --panel: #ffffff;
+      --text: #1c2430;
+      --muted: #556275;
+      --accent: #2b7de9;
+      --accent-2: #16a34a;
+      --border: #d7e2ee;
+      --guide-bg: #fffdf5;
+      --guide-border: #eab308;
+      --guide-font: "Trebuchet MS", sans-serif;
+    }
+
+    body.theme-chill {
+      --bg-1: #d9f2ff;
+      --bg-2: #e6fff7;
+      --panel: #ffffff;
+      --text: #152636;
+      --muted: #4b657a;
+      --accent: #0ea5e9;
+      --accent-2: #0d9488;
+      --border: #c5e3f2;
+    }
+
+    body.theme-warm {
+      --bg-1: #ffe8d6;
+      --bg-2: #fff6cc;
+      --panel: #fffdf9;
+      --text: #331d11;
+      --muted: #755038;
+      --accent: #ea580c;
+      --accent-2: #ca8a04;
+      --border: #f3d5b5;
+    }
+
+    body.theme-berry {
+      --bg-1: #ffe0f0;
+      --bg-2: #ede4ff;
+      --panel: #fffafd;
+      --text: #2d162c;
+      --muted: #6e476b;
+      --accent: #db2777;
+      --accent-2: #7c3aed;
+      --border: #f2cde3;
+    }
+
+    body.theme-mint {
+      --bg-1: #dcfce7;
+      --bg-2: #e0f7fa;
+      --panel: #fbfffd;
+      --text: #132a22;
+      --muted: #466b5d;
+      --accent: #16a34a;
+      --accent-2: #0284c7;
+      --border: #bde8cf;
+    }
+
+    body.theme-sunset {
+      --bg-1: #ffd6cc;
+      --bg-2: #fce1ff;
+      --panel: #fffbfa;
+      --text: #381824;
+      --muted: #7a4559;
+      --accent: #f43f5e;
+      --accent-2: #f97316;
+      --border: #f5c2d1;
+    }
+
+    body.theme-galaxy {
+      --bg-1: #231942;
+      --bg-2: #1b263b;
+      --panel: #2b2d42;
+      --text: #f8f9fa;
+      --muted: #cbd5e1;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --border: #4a4e69;
+    }
+
+    body.theme-citrus {
+      --bg-1: #fef9c3;
+      --bg-2: #ecfccb;
+      --panel: #fffff7;
+      --text: #292f12;
+      --muted: #5c6828;
+      --accent: #65a30d;
+      --accent-2: #eab308;
+      --border: #d9f99d;
+    }
+
+    body.theme-retro {
+      --bg-1: #ffedd5;
+      --bg-2: #e0e7ff;
+      --panel: #fffef9;
+      --text: #1e1b4b;
+      --muted: #4c4675;
+      --accent: #4f46e5;
+      --accent-2: #e11d48;
+      --border: #c7d2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #moving-bg {
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-shape {
+      position: absolute;
+      border-radius: 24px;
+      opacity: 0.35;
+      background: var(--accent);
+      animation: drift 16s infinite ease-in-out alternate;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      100% { transform: translate(36px, -28px) rotate(14deg); }
+    }
+
+    #camera-stage {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      transform: translate3d(var(--cam-x, 0px), var(--cam-y, 0px), 0);
+      transition: transform 0.16s ease-out;
+    }
+
+    header.store-header, .howto-banner, .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    header.store-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .howto-banner {
+      margin-top: 16px;
+    }
+
+    .howto-steps {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      line-height: 1.5;
+    }
+
+    .store-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #store-name-display {
+      margin: 0;
+      font-size: 1.65rem;
+    }
+
+    input[type="text"], input[type="number"] {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--bg-1);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .theme-row, .custom-theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      background: var(--accent);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    button.green {
+      background: var(--accent-2);
+    }
+
+    button.active-tab {
+      outline: 3px solid var(--text);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 22px;
+    }
+
+    .shop-list, .food-buttons, .cook-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-box {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--bg-1);
+      flex: 1 1 180px;
+    }
+
+    .step-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .step-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .step-badge.done {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #ffffff;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .price-input {
+      width: 72px;
+      padding: 5px 8px !important;
+      font-weight: bold;
+    }
+
+    .prep-log {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-1);
+      border: 2px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    #recipe-guide {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--guide-bg);
+      border: 3px solid var(--guide-border);
+      font-family: var(--guide-font);
+      color: #1f2937;
+    }
+
+    .guide-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="theme-chill">
+  <div id="moving-bg" aria-hidden="true"></div>
+
+  <div id="camera-stage">
+    <header class="store-header">
+      <div>
+        <div class="store-title-wrap">
+          <h1 id="store-name-display">Sunny Milk &amp; Food Shop</h1>
+          <input id="store-name-input" type="text" maxlength="36" value="Sunny Milk &amp; Food Shop" aria-label="Choose your store name" />
+          <button id="save-name-btn" type="button">Set Name</button>
+        </div>
+
+        <div class="theme-row">
+          <span class="muted"><strong>Store Theme:</strong></span>
+          <button type="button" class="secondary theme-btn" data-theme="chill">Chill</button>
+          <button type="button" class="secondary theme-btn" data-theme="warm">Warm</button>
+          <button type="button" class="secondary theme-btn" data-theme="berry">Berry</button>
+          <button type="button" class="secondary theme-btn" data-theme="mint">Mint</button>
+          <button type="button" class="secondary theme-btn" data-theme="sunset">Sunset</button>
+          <button type="button" class="secondary theme-btn" data-theme="galaxy">Galaxy</button>
+          <button type="button" class="secondary theme-btn" data-theme="citrus">Citrus</button>
+          <button type="button" class="secondary theme-btn" data-theme="retro">Retro</button>
+        </div>
+
+        <div class="custom-theme-row">
+          <input id="custom-theme-input" type="text" maxlength="24" placeholder="Type any theme word..." aria-label="Type a custom theme word" />
+          <button id="apply-custom-theme-btn" type="button">Apply Theme</button>
+          <span id="active-theme-label" class="muted">Active: Chill</span>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="pill">Points: <span id="points-count">15</span></div>
+        <div class="pill">Coins Earned: <span id="coins-count">0</span></div>
+        <button id="toggle-shop-btn" class="green" type="button">Switch to Upgrade Store</button>
+      </div>
+    </header>
+
+    <!-- Starting Instruction Guide -->
+    <section class="howto-banner" aria-label="How to play guide">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h2 style="margin: 0; font-size: 1.2rem;">How to Play Guide (Start Here)</h2>
+        <button id="toggle-guide-banner-btn" class="secondary" type="button">Hide Guide</button>
+      </div>
+      <div id="howto-body">
+        <ol class="howto-steps">
+          <li><strong>Name &amp; Style Your Store:</strong> Type a store name and click <strong>Set Name</strong>. Tap a theme button—or type a custom word and click <strong>Apply Theme</strong>.</li>
+          <li><strong>Earn Points in Kitchen &amp; Milk Lab:</strong> Tap an answer to earn <strong>+5 Points</strong>.</li>
+          <li><strong>Buy &amp; Check Inventory:</strong> Tap <strong>Switch to Upgrade Store</strong> to spend points on upgrades, then switch back to view your <strong>Inventory</strong>.</li>
+          <li><strong>Chop, Cook, Bake &amp; Sell Food:</strong> Pick a food category, complete its prep steps (<strong>Chop</strong>, <strong>Cook</strong>, or <strong>Bake</strong>), and tap <strong>Sell Ready Dish</strong> for coins.</li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <!-- Kitchen & Milk Science Quiz Card -->
+      <section class="card" id="quiz-card">
+        <h2>Milk &amp; Kitchen Lab (Earn Points)</h2>
+        <p class="muted">Answer questions about milk, chopping, cooking, and baking to earn points.</p>
+        <p id="quiz-question"><strong>Loading question...</strong></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <button id="next-question-btn" class="secondary" type="button" style="margin-top: 8px;">New Question</button>
+      </section>
+
+      <!-- Upgrade Store / Inventory Switcher Card -->
+      <section class="card" id="store-or-inv-card">
+        <h2 id="mode-heading">Store Inventory</h2>
+        <p class="muted" id="mode-subtext">Everything you own for your store is listed here.</p>
+        <div id="mode-status" class="muted" style="font-weight: bold; min-height: 20px;"></div>
+        <div id="mode-content" class="shop-list"></div>
+      </section>
+    </div>
+
+    <div class="grid-main">
+      <!-- Food Categories & Making/Selling Card -->
+      <section class="card">
+        <h2>Food Counter (Chop, Cook, Bake &amp; Sell)</h2>
+        <p class="muted">Choose a food category, do its prep actions, and sell your finished dish!</p>
+        <div class="food-buttons" id="food-category-buttons"></div>
+        <div id="food-maker-area" style="margin-top: 14px;"></div>
+      </section>
+
+      <!-- Custom Recipe Guide Card -->
+      <section class="card">
+        <h2>Your Custom Food Guide</h2>
+        <p class="muted">Pick how your guide looks and follow steps for the food you want to make.</p>
+
+        <div class="guide-controls">
+          <label class="muted">
+            Look:
+            <select id="guide-style-select">
+              <option value="sunny">Sunny Sticky Note</option>
+              <option value="ocean">Ocean Blue Card</option>
+              <option value="forest">Forest Leaf Board</option>
+              <option value="plum">Plum Studio Sheet</option>
+            </select>
+          </label>
+
+          <label class="muted">
+            Font:
+            <select id="guide-font-select">
+              <option value='"Trebuchet MS", sans-serif'>Playful Sans</option>
+              <option value='Georgia, serif'>Classic Serif</option>
+              <option value='"Courier New", monospace'>Code Mono</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="recipe-guide"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Starting guide toggle
+    const toggleGuideBannerBtn = document.getElementById("toggle-guide-banner-btn");
+    const howtoBody = document.getElementById("howto-body");
+    toggleGuideBannerBtn.addEventListener("click", () => {
+      const isHidden = howtoBody.style.display === "none";
+      howtoBody.style.display = isHidden ? "block" : "none";
+      toggleGuideBannerBtn.textContent = isHidden ? "Hide Guide" : "Show Guide";
+    });
+
+    // Moving background shapes
+    const bgContainer = document.getElementById("moving-bg");
+    const shapeConfigs = [
+      { size: 110, top: "8%", left: "6%", delay: "0s" },
+      { size: 75, top: "24%", left: "78%", delay: "-3s" },
+      { size: 140, top: "65%", left: "12%", delay: "-6s" },
+      { size: 90, top: "74%", left: "82%", delay: "-9s" },
+      { size: 60, top: "45%", left: "50%", delay: "-4s" }
+    ];
+    shapeConfigs.forEach((cfg) => {
+      const el = document.createElement("div");
+      el.className = "bg-shape";
+      el.style.width = `${cfg.size}px`;
+      el.style.height = `${cfg.size}px`;
+      el.style.top = cfg.top;
+      el.style.left = cfg.left;
+      el.style.animationDelay = cfg.delay;
+      bgContainer.appendChild(el);
+    });
+
+    // Gentle parallax camera movement
+    const cameraStage = document.getElementById("camera-stage");
+    document.addEventListener("mousemove", (e) => {
+      const x = ((e.clientX / window.innerWidth) - 0.5) * -10;
+      const y = ((e.clientY / window.innerHeight) - 0.5) * -10;
+      cameraStage.style.setProperty("--cam-x", `${x.toFixed(1)}px`);
+      cameraStage.style.setProperty("--cam-y", `${y.toFixed(1)}px`);
+    });
+
+    // Store name & themes
+    const storeNameDisplay = document.getElementById("store-name-display");
+    const storeNameInput = document.getElementById("store-name-input");
+    const saveNameBtn = document.getElementById("save-name-btn");
+    saveNameBtn.addEventListener("click", () => {
+      const cleaned = storeNameInput.value.trim();
+      if (cleaned) {
+        storeNameDisplay.textContent = cleaned;
+      }
+    });
+
+    const activeThemeLabel = document.getElementById("active-theme-label");
+    const knownThemes = ["chill", "warm", "berry", "mint", "sunset", "galaxy", "citrus", "retro"];
+
+    function applyPresetTheme(themeName) {
+      document.body.className = `theme-${themeName}`;
+      activeThemeLabel.textContent = `Active: ${themeName.charAt(0).toUpperCase() + themeName.slice(1)}`;
+    }
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyPresetTheme(btn.dataset.theme));
+    });
+
+    const customThemeInput = document.getElementById("custom-theme-input");
+    const applyCustomThemeBtn = document.getElementById("apply-custom-theme-btn");
+    applyCustomThemeBtn.addEventListener("click", () => {
+      const raw = customThemeInput.value.trim().toLowerCase();
+      if (!raw) return;
+      if (knownThemes.includes(raw)) {
+        applyPresetTheme(raw);
+        return;
+      }
+      // Create a deterministic color pair from any custom word
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = raw.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const hue1 = Math.abs(hash) % 360;
+      const hue2 = (hue1 + 45) % 360;
+      document.body.className = "";
+      document.body.style.setProperty("--bg-1", `hsl(${hue1}, 85%, 90%)`);
+      document.body.style.setProperty("--bg-2", `hsl(${hue2}, 85%, 92%)`);
+      document.body.style.setProperty("--accent", `hsl(${hue1}, 70%, 48%)`);
+      document.body.style.setProperty("--accent-2", `hsl(${hue2}, 65%, 42%)`);
+      document.body.style.setProperty("--border", `hsl(${hue1}, 55%, 78%)`);
+      activeThemeLabel.textContent = `Active: ${customThemeInput.value.trim()}`;
+    });
+
+    // Game state
+    let points = 15;
+    let coins = 0;
+    let isUpgradeStore = false;
+
+    const pointsEl = document.getElementById("points-count");
+    const coinsEl = document.getElementById("coins-count");
+    const toggleShopBtn = document.getElementById("toggle-shop-btn");
+    const modeHeading = document.getElementById("mode-heading");
+    const modeSubtext = document.getElementById("mode-subtext");
+    const modeStatus = document.getElementById("mode-status");
+    const modeContent = document.getElementById("mode-content");
+
+    function updateStats() {
+      pointsEl.textContent = points;
+      coinsEl.textContent = coins;
+    }
+
+    // Expanded quiz bank (milk science + chopping, cooking, and baking)
+    const quizQuestions = [
+      {
+        q: "Why is fresh milk kept cold in the refrigerator?",
+        options: ["Cold slows down bacteria growth", "Cold makes milk turn green", "Cold stops cows from mooing"],
+        answer: 0,
+        tip: "Keeping milk cold helps it stay fresh and safe to drink."
+      },
+      {
+        q: "Why should you cut vegetables into similar-sized pieces before cooking?",
+        options: ["They cook at a more even speed", "They become heavier", "They turn into bread"],
+        answer: 0,
+        tip: "Even pieces cook evenly so tiny bits don't burn while big chunks stay raw."
+      },
+      {
+        q: "What is the main difference between cooking on a stove and baking in an oven?",
+        options: [
+          "Stove uses a pan/pot with direct heat; oven surrounds food with hot air",
+          "Baking only uses ice cubes",
+          "Stove cooking never uses heat"
+        ],
+        answer: 0,
+        tip: "Ovens bake with steady hot air all around, which helps dough and batters rise."
+      },
+      {
+        q: "What helps keep a cutting board steady while you chop?",
+        options: ["Placing a damp cloth or grip mat underneath", "Putting it on a skateboard", "Tilting it upright"],
+        answer: 0,
+        tip: "A steady cutting board makes chopping safer and easier."
+      },
+      {
+        q: "What do calcium and vitamin D in milk help build in your body?",
+        options: ["Strong bones and teeth", "Extra eyebrows", "Rubber shoes"],
+        answer: 0,
+        tip: "Calcium and vitamin D support healthy bones and teeth."
+      },
+      {
+        q: "Why do bakers preheat the oven before putting cookies or bread inside?",
+        options: [
+          "So the food starts baking at the right temperature right away",
+          "To cool the kitchen down",
+          "To melt the oven door"
+        ],
+        answer: 0,
+        tip: "Preheating gets the oven to the right temperature before your food goes in."
+      },
+      {
+        q: "When cooking pancakes on a skillet, what is a good sign they're ready to flip?",
+        options: ["Bubbles form on top and edges look set", "They turn bright blue", "They float into the ceiling"],
+        answer: 0,
+        tip: "Bubbles on top and set edges mean the bottom side is cooking nicely."
+      },
+      {
+        q: "What should you always wear when taking a hot pan out of the oven?",
+        options: ["Oven mitts or pot holders", "Bare hands", "Flip-flops"],
+        answer: 0,
+        tip: "Oven mitts protect your hands from hot pans and racks."
+      },
+      {
+        q: "What dairy product is made by churning cream until fat clumps together?",
+        options: ["Butter", "Ketchup", "Ice cube"],
+        answer: 0,
+        tip: "Churning cream separates butterfat from buttermilk."
+      },
+      {
+        q: "Why is it smart to wash your hands before touching food ingredients?",
+        options: ["To wash away germs and dirt", "To make your hands sticky", "To change your shoe size"],
+        answer: 0,
+        tip: "Clean hands keep food safe and clean."
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    const quizQuestionEl = document.getElementById("quiz-question");
+    const quizOptionsEl = document.getElementById("quiz-options");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const nextQuestionBtn = document.getElementById("next-question-btn");
+
+    function loadQuestion(index) {
+      const item = quizQuestions[index];
+      quizQuestionEl.innerHTML = `<strong>${item.q}</strong>`;
+      quizOptionsEl.innerHTML = "";
+      quizFeedbackEl.textContent = "";
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "secondary";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => {
+          const allBtns = quizOptionsEl.querySelectorAll("button");
+          allBtns.forEach((b) => (b.disabled = true));
+          if (idx === item.answer) {
+            points += 5;
+            updateStats();
+            quizFeedbackEl.textContent = `Correct! +5 Points. ${item.tip}`;
+          } else {
+            quizFeedbackEl.textContent = `Good try! Answer: "${item.options[item.answer]}". ${item.tip}`;
+          }
+        });
+        quizOptionsEl.appendChild(btn);
+      });
+    }
+
+    nextQuestionBtn.addEventListener("click", () => {
+      currentQuestionIndex = (currentQuestionIndex + 1) % quizQuestions.length;
+      loadQuestion(currentQuestionIndex);
+    });
+
+    // Store inventory & upgrades
+    const storeItems = [
+      { id: "milk_crate", name: "Fresh Milk Crate", cost: 5, owned: 2 },
+      { id: "chef_knife", name: "Kid-Safe Prep Knife & Board", cost: 10, owned: 1 },
+      { id: "skillet", name: "Nonstick Cooking Skillet", cost: 12, owned: 1 },
+      { id: "baking_tray", name: "Golden Baking Tray", cost: 12, owned: 1 }
+    ];
+
+    function renderStoreOrInventory() {
+      modeContent.innerHTML = "";
+      modeStatus.textContent = "";
+
+      if (!isUpgradeStore) {
+        modeHeading.textContent = "Store Inventory";
+        modeSubtext.textContent = "Everything you own for your store is listed here.";
+        toggleShopBtn.textContent = "Switch to Upgrade Store";
+
+        storeItems.forEach((item) => {
+          const box = document.createElement("div");
+          box.className = "item-box";
+          box.innerHTML = `<strong>${item.name}</strong><div class="muted" style="margin-top:6px;">Quantity: <strong>${item.owned}</strong></div>`;
+          modeContent.appendChild(box);
+        });
+      } else {
+        modeHeading.textContent = "Upgrade Store";
+        modeSubtext.textContent = "Spend your earned points on supplies and kitchen gear.";
+        toggleShopBtn.textContent = "Switch to Inventory";
+
+        storeItems.forEach((item) => {
+          const box = document.createElement("div");
+          box.className = "item-box";
+          const buyBtn = document.createElement("button");
+          buyBtn.type = "button";
+          buyBtn.textContent = `Buy (${item.cost} pts)`;
+          buyBtn.disabled = points < item.cost;
+          buyBtn.addEventListener("click", () => {
+            if (points >= item.cost) {
+              points -= item.cost;
+              item.owned += 1;
+              updateStats();
+              modeStatus.textContent = `Bought ${item.name}!`;
+              renderStoreOrInventory();
+            }
+          });
+          box.innerHTML = `<strong>${item.name}</strong><div class="muted" style="margin-top:4px;">Owned: ${item.owned}</div>`;
+          const row = document.createElement("div");
+          row.className = "price-row";
+          row.appendChild(buyBtn);
+          box.appendChild(row);
+          modeContent.appendChild(box);
+        });
+      }
+    }
+
+    toggleShopBtn.addEventListener("click", () => {
+      isUpgradeStore = !isUpgradeStore;
+      renderStoreOrInventory();
+    });
+
+    // Food categories with Chop, Cook, and Bake steps
+    const foodCategories = [
+      {
+        id: "milk_smoothies",
+        label: "Milk & Smoothies",
+        dish: "Berry Milk Smoothie",
+        price: 8,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Berries", cook: "Warm Milk Swirl", bake: "Chill & Set" },
+        actionMessages: {
+          chop: "You chopped fresh strawberries and bananas into neat slices.",
+          cook: "You gently warmed a splash of milk with honey on the stove.",
+          bake: "You baked a sweet oat crumble topping until crisp!"
+        },
+        guideSteps: [
+          "Chop ripe berries and banana slices.",
+          "Warm a little milk gently on low heat.",
+          "Bake a quick oat topping, then blend and serve!"
+        ]
+      },
+      {
+        id: "veggie_bowls",
+        label: "Veggie Bowls",
+        dish: "Crispy Veggie Rice Bowl",
+        price: 10,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Veggies", cook: "Cook on Stove", bake: "Bake Tofu Cubes" },
+        actionMessages: {
+          chop: "Chop! Carrots, bell peppers, and broccoli are cut into bite-sized pieces.",
+          cook: "Cook! You stir-fried the veggies and rice in a sizzling skillet.",
+          bake: "Bake! Golden tofu cubes came out of the oven crisp and warm."
+        },
+        guideSteps: [
+          "Chop colorful veggies into even pieces.",
+          "Cook veggies and grains in a skillet.",
+          "Bake seasoned tofu until golden, then assemble your bowl."
+        ]
+      },
+      {
+        id: "baked_treats",
+        label: "Baked Treats",
+        dish: "Cinnamon Milk Muffins",
+        price: 9,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Apples", cook: "Cook Cinnamon Glaze", bake: "Bake in Oven" },
+        actionMessages: {
+          chop: "Chop! You diced sweet apples into tiny muffin-sized bits.",
+          cook: "Cook! You simmered milk, cinnamon, and sugar into a warm glaze.",
+          bake: "Bake! Muffins rose tall and golden in the oven!"
+        },
+        guideSteps: [
+          "Chop apple pieces for the batter.",
+          "Cook a quick cinnamon milk glaze on the stove.",
+          "Bake muffins in the oven until golden brown."
+        ]
+      },
+      {
+        id: "breakfast",
+        label: "Breakfast",
+        dish: "Pancake & Fruit Stack",
+        price: 9,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Fruit", cook: "Cook Pancakes", bake: "Bake Hash Browns" },
+        actionMessages: {
+          chop: "Chop! Sliced peaches and kiwi are ready for topping.",
+          cook: "Cook! You flipped fluffy milk pancakes once bubbles appeared.",
+          bake: "Bake! Shredded potatoes baked into crispy rounds."
+        },
+        guideSteps: [
+          "Chop fresh fruit toppings.",
+          "Cook milk pancakes on a greased skillet.",
+          "Bake potato rounds until crisp and serve together."
+        ]
+      },
+      {
+        id: "savory_snacks",
+        label: "Savory Snacks",
+        dish: "Cheesy Herb Quesadilla",
+        price: 8,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Herbs & Peppers", cook: "Cook in Skillet", bake: "Bake Crispy Melts" },
+        actionMessages: {
+          chop: "Chop! Fresh cilantro and mild peppers are finely chopped.",
+          cook: "Cook! You toasted the tortilla and melted cheese in the skillet.",
+          bake: "Bake! Mini cheese crisps baked to bubbly perfection."
+        },
+        guideSteps: [
+          "Chop herbs and mild peppers.",
+          "Cook filled tortillas on the stove until golden.",
+          "Bake extra cheese crisps for a crunchy side."
+        ]
+      },
+      {
+        id: "frozen_treats",
+        label: "Frozen Treats",
+        dish: "Choco-Milk Sundae Bar",
+        price: 10,
+        steps: ["chop", "cook", "bake"],
+        stepLabels: { chop: "Chop Nuts & Fruit", cook: "Cook Hot Fudge", bake: "Bake Waffle Bowl" },
+        actionMessages: {
+          chop: "Chop! Chopped cherries and roasted nuts are ready to sprinkle.",
+          cook: "Cook! You cooked cocoa and milk into glossy warm fudge.",
+          bake: "Bake! You baked a crisp waffle cone bowl."
+        },
+        guideSteps: [
+          "Chop fruit and nut toppings.",
+          "Cook a smooth chocolate milk sauce on the stove.",
+          "Bake a waffle bowl and top with cold scoops and sauce."
+        ]
+      }
+    ];
+
+    const foodProgress = {};
+    foodCategories.forEach((cat) => {
+      foodProgress[cat.id] = {
+        chop: false,
+        cook: false,
+        bake: false,
+        customPrice: cat.price,
+        lastMessage: "Tap Chop, Cook, or Bake below to prepare your dish!"
+      };
+    });
+
+    let activeFoodId = foodCategories[0].id;
+    const foodButtonsEl = document.getElementById("food-category-buttons");
+    const foodMakerAreaEl = document.getElementById("food-maker-area");
+    const recipeGuideEl = document.getElementById("recipe-guide");
+
+    function renderRecipeGuide() {
+      const cat = foodCategories.find((c) => c.id === activeFoodId) || foodCategories[0];
+      recipeGuideEl.innerHTML = `
+        <h3 style="margin-top: 0;">${cat.label}: ${cat.dish}</h3>
+        <ol style="margin: 8px 0 0; padding-left: 20px; line-height: 1.5;">
+          ${cat.guideSteps.map((step) => `<li>${step}</li>`).join("")}
+        </ol>
+      `;
+    }
+
+    function renderFoodCounter() {
+      foodButtonsEl.innerHTML = "";
+      foodCategories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat.label;
+        btn.className = cat.id === activeFoodId ? "active-tab" : "secondary";
+        btn.addEventListener("click", () => {
+          activeFoodId = cat.id;
+          renderFoodCounter();
+          renderRecipeGuide();
+        });
+        foodButtonsEl.appendChild(btn);
+      });
+
+      const cat = foodCategories.find((c) => c.id === activeFoodId);
+      const prog = foodProgress[cat.id];
+      const allDone = prog.chop && prog.cook && prog.bake;
+
+      foodMakerAreaEl.innerHTML = "";
+
+      const titleEl = document.createElement("h3");
+      titleEl.style.margin = "0 0 6px";
+      titleEl.textContent = `Making: ${cat.dish}`;
+      foodMakerAreaEl.appendChild(titleEl);
+
+      // Step status badges
+      const badgesWrap = document.createElement("div");
+      badgesWrap.className = "step-badges";
+      ["chop", "cook", "bake"].forEach((stepKey) => {
+        const badge = document.createElement("span");
+        badge.className = `step-badge ${prog[stepKey] ? "done" : ""}`;
+        badge.textContent = `${prog[stepKey] ? "✓ " : ""}${cat.stepLabels[stepKey]}`;
+        badgesWrap.appendChild(badge);
+      });
+      foodMakerAreaEl.appendChild(badgesWrap);
+
+      // Chop, Cook, Bake action buttons
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "cook-actions";
+
+      ["chop", "cook", "bake"].forEach((stepKey) => {
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = prog[stepKey] ? "secondary" : "";
+        actionBtn.textContent = stepKey.charAt(0).toUpperCase() + stepKey.slice(1);
+        actionBtn.addEventListener("click", () => {
+          prog[stepKey] = true;
+          prog.lastMessage = cat.actionMessages[stepKey];
+          renderFoodCounter();
+        });
+        actionsRow.appendChild(actionBtn);
+      });
+      foodMakerAreaEl.appendChild(actionsRow);
+
+      // Feedback message from chopping/cooking/baking
+      const logBox = document.createElement("div");
+      logBox.className = "prep-log";
+      logBox.textContent = prog.lastMessage;
+      foodMakerAreaEl.appendChild(logBox);
+
+      // Price & Sell controls
+      const priceRow = document.createElement("div");
+      priceRow.className = "price-row";
+
+      const priceLabel = document.createElement("label");
+      priceLabel.className = "muted";
+      priceLabel.innerHTML = `Sell Price (coins): `;
+
+      const priceInput = document.createElement("input");
+      priceInput.type = "number";
+      priceInput.min = "1";
+      priceInput.max = "99";
+      priceInput.className = "price-input";
+      priceInput.value = prog.customPrice;
+      priceInput.addEventListener("change", () => {
+        const val = parseInt(priceInput.value, 10);
+        prog.customPrice = Number.isNaN(val) || val < 1 ? cat.price : Math.min(99, val);
+        priceInput.value = prog.customPrice;
+      });
+      priceLabel.appendChild(priceInput);
+
+      const sellBtn = document.createElement("button");
+      sellBtn.type = "button";
+      sellBtn.className = "green";
+      sellBtn.disabled = !allDone;
+      sellBtn.textContent = allDone ? `Sell Ready Dish (+${prog.customPrice} Coins)` : "Finish Chop, Cook & Bake to Sell";
+      sellBtn.addEventListener("click", () => {
+        if (!allDone) return;
+        coins += prog.customPrice;
+        updateStats();
+        prog.chop = false;
+        prog.cook = false;
+        prog.bake = false;
+        prog.lastMessage = `Sold ${cat.dish} for ${prog.customPrice} coins! Ready to make another batch.`;
+        renderFoodCounter();
+      });
+
+      priceRow.appendChild(priceLabel);
+      priceRow.appendChild(sellBtn);
+      foodMakerAreaEl.appendChild(priceRow);
+    }
+
+    // Custom recipe guide styling
+    const guideStyleSelect = document.getElementById("guide-style-select");
+    const guideFontSelect = document.getElementById("guide-font-select");
+    const guideStyles = {
+      sunny: { bg: "#fffdf5", border: "#eab308" },
+      ocean: { bg: "#eff8ff", border: "#0284c7" },
+      forest: { bg: "#f0fdf4", border: "#16a34a" },
+      plum: { bg: "#faf5ff", border: "#9333ea" }
+    };
+
+    guideStyleSelect.addEventListener("change", () => {
+      const chosen = guideStyles[guideStyleSelect.value] || guideStyles.sunny;
+      document.documentElement.style.setProperty("--guide-bg", chosen.bg);
+      document.documentElement.style.setProperty
+
+
+
