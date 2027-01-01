@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milk &amp; Food Store</title>
+  <style>
+    :root {
+      --bg-1: #dff3ff;
+      --bg-2: #f5f0ff;
+      --panel: #ffffff;
+      --text: #1c2430;
+      --muted: #556275;
+      --accent: #2b7de9;
+      --accent-2: #16a34a;
+      --border: #d7e2ee;
+      --guide-bg: #fffdf5;
+      --guide-border: #eab308;
+      --guide-font: "Trebuchet MS", sans-serif;
+    }
+
+    body.theme-chill {
+      --bg-1: #d9f2ff;
+      --bg-2: #e6fff7;
+      --panel: #ffffff;
+      --text: #152636;
+      --muted: #4b657a;
+      --accent: #0ea5e9;
+      --accent-2: #0d9488;
+      --border: #c5e3f2;
+    }
+
+    body.theme-warm {
+      --bg-1: #ffe8d6;
+      --bg-2: #fff6cc;
+      --panel: #fffdf9;
+      --text: #331d11;
+      --muted: #755038;
+      --accent: #ea580c;
+      --accent-2: #ca8a04;
+      --border: #f3d5b5;
+    }
+
+    body.theme-berry {
+      --bg-1: #ffe0f0;
+      --bg-2: #ede4ff;
+      --panel: #fffafd;
+      --text: #2d162c;
+      --muted: #6e476b;
+      --accent: #db2777;
+      --accent-2: #7c3aed;
+      --border: #f2cde3;
+    }
+
+    body.theme-mint {
+      --bg-1: #dcfce7;
+      --bg-2: #e0f7fa;
+      --panel: #fbfffd;
+      --text: #132a22;
+      --muted: #466b5d;
+      --accent: #16a34a;
+      --accent-2: #0284c7;
+      --border: #bde8cf;
+    }
+
+    body.theme-sunset {
+      --bg-1: #ffd6cc;
+      --bg-2: #fce1ff;
+      --panel: #fffbfa;
+      --text: #381824;
+      --muted: #7a4559;
+      --accent: #f43f5e;
+      --accent-2: #f97316;
+      --border: #f5c2d1;
+    }
+
+    body.theme-galaxy {
+      --bg-1: #231942;
+      --bg-2: #1b263b;
+      --panel: #2b2d42;
+      --text: #f8f9fa;
+      --muted: #cbd5e1;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --border: #4a4e69;
+    }
+
+    body.theme-citrus {
+      --bg-1: #fef9c3;
+      --bg-2: #ecfccb;
+      --panel: #fffff7;
+      --text: #292f12;
+      --muted: #5c6828;
+      --accent: #65a30d;
+      --accent-2: #eab308;
+      --border: #d9f99d;
+    }
+
+    body.theme-retro {
+      --bg-1: #ffedd5;
+      --bg-2: #e0e7ff;
+      --panel: #fffef9;
+      --text: #1e1b4b;
+      --muted: #4c4675;
+      --accent: #4f46e5;
+      --accent-2: #e11d48;
+      --border: #c7d2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #moving-bg {
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-shape {
+      position: absolute;
+      border-radius: 24px;
+      opacity: 0.35;
+      background: var(--accent);
+      animation: drift 16s infinite ease-in-out alternate;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      100% { transform: translate(36px, -28px) rotate(14deg); }
+    }
+
+    #camera-stage {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      transform: translate3d(var(--cam-x, 0px), var(--cam-y, 0px), 0);
+      transition: transform 0.16s ease-out;
+    }
+
+    header.store-header, .howto-banner, .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    header.store-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .howto-banner {
+      margin-top: 16px;
+    }
+
+    .howto-steps {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      line-height: 1.5;
+    }
+
+    .store-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #store-name-display {
+      margin: 0;
+      font-size: 1.65rem;
+    }
+
+    input[type="text"], input[type="number"] {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--bg-1);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .theme-row, .custom-theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      background: var(--accent);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    button.green {
+      background: var(--accent-2);
+    }
+
+    button.active-tab {
+      outline: 3px solid var(--text);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 22px;
+    }
+
+    .shop-list, .food-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-box {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--bg-1);
+      flex: 1 1 180px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-input {
+      width: 72px;
+      padding: 5px 8px !important;
+      font-weight: bold;
+    }
+
+    #recipe-guide {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--guide-bg);
+      border: 3px solid var(--guide-border);
+      font-family: var(--guide-font);
+      color: #1f2937;
+    }
+
+    .guide-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="theme-chill">
+  <div id="moving-bg" aria-hidden="true"></div>
+
+  <div id="camera-stage">
+    <header class="store-header">
+      <div>
+        <div class="store-title-wrap">
+          <h1 id="store-name-display">Sunny Milk &amp; Food Shop</h1>
+          <input id="store-name-input" type="text" maxlength="36" value="Sunny Milk &amp; Food Shop" aria-label="Choose your store name" />
+          <button id="save-name-btn" type="button">Set Name</button>
+        </div>
+
+        <div class="theme-row">
+          <span class="muted"><strong>Store Theme:</strong></span>
+          <button type="button" class="secondary theme-btn" data-theme="chill">Chill</button>
+          <button type="button" class="secondary theme-btn" data-theme="warm">Warm</button>
+          <button type="button" class="secondary theme-btn" data-theme="berry">Berry</button>
+          <button type="button" class="secondary theme-btn" data-theme="mint">Mint</button>
+          <button type="button" class="secondary theme-btn" data-theme="sunset">Sunset</button>
+          <button type="button" class="secondary theme-btn" data-theme="galaxy">Galaxy</button>
+          <button type="button" class="secondary theme-btn" data-theme="citrus">Citrus</button>
+          <button type="button" class="secondary theme-btn" data-theme="retro">Retro</button>
+        </div>
+
+        <div class="custom-theme-row">
+          <input id="custom-theme-input" type="text" maxlength="24" placeholder="Type any theme word..." aria-label="Type a custom theme word" />
+          <button id="apply-custom-theme-btn" type="button">Apply Theme</button>
+          <span id="active-theme-label" class="muted">Active: Chill</span>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="pill">Points: <span id="points-count">10</span></div>
+        <div class="pill">Coins Earned: <span id="coins-count">0</span></div>
+        <button id="toggle-shop-btn" class="green" type="button">Switch to Upgrade Store</button>
+      </div>
+    </header>
+
+    <!-- Starting Instruction Guide -->
+    <section class="howto-banner" aria-label="How to play guide">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h2 style="margin: 0; font-size: 1.2rem;">How to Play Guide (Start Here)</h2>
+        <button id="toggle-guide-banner-btn" class="secondary" type="button">Hide Guide</button>
+      </div>
+      <div id="howto-body">
+        <ol class="howto-steps">
+          <li><strong>Name &amp; Style Your Store:</strong> Type a store name and click <strong>Set Name</strong>. Tap a theme button—or type a custom word and click <strong>Apply Theme</strong>.</li>
+          <li><strong>Earn Points in Milk Science Lab:</strong> Tap an answer to earn <strong>+5 Points</strong>.</li>
+          <li><strong>Buy &amp; Check Inventory:</strong> Tap <strong>Switch to Upgrade Store</strong> to spend points on ingredients and upgrades, then switch back to view your <strong>Inventory</strong>.</li>
+          <li><strong>Make &amp; Sell Food:</strong> Pick a food button (like <strong>Japanese Food</strong>), set your coin price, check your <strong>Custom Food Guide</strong> steps, and tap <strong>Make &amp; Sell Dish</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <!-- Milk Science Quiz Card -->
+      <section class="card" id="quiz-card">
+        <h2>Milk Science Lab (Earn Points)</h2>
+        <p class="muted">Answer milk science questions to earn points, then open the Upgrade Store to buy cool items and ingredients.</p>
+        <p id="quiz-question"><strong>Loading question...</strong></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <button id="next-question-btn" class="secondary" type="button" style="margin-top: 8px;">New Question</button>
+      </section>
+
+      <!-- Upgrade Store / Inventory Switcher Card -->
+      <section class="card" id="store-or-inv-card">
+        <h2 id="mode-heading">Store Inventory</h2>
+        <p class="muted" id="mode-subtext">Everything you own for your store is listed here.</p>
+        <div id="mode-status" class="muted" style="font-weight: bold; min-height: 20px;"></div>
+        <div id="mode-content" class="shop-list"></div>
+      </section>
+    </div>
+
+    <div class="grid-main">
+      <!-- Food Categories & Making/Selling Card -->
+      <section class="card">
+        <h2>Food Counter (Make &amp; Sell)</h2>
+        <p class="muted">Tap a food type button to choose what to make, set your price, and sell to customers!</p>
+        <div class="food-buttons" id="food-category-buttons"></div>
+        <div id="food-maker-area" style="margin-top: 14px;"></div>
+      </section>
+
+      <!-- Custom Recipe Guide Card -->
+      <section class="card">
+        <h2>Your Custom Food Guide</h2>
+        <p class="muted">Pick how your guide looks and follow steps for the food you want to make.</p>
+
+        <div class="guide-controls">
+          <label class="muted">
+            Look:
+            <select id="guide-style-select">
+              <option value="sunny">Sunny Sticky Note</option>
+              <option value="ocean">Ocean Blue Card</option>
+              <option value="forest">Forest Leaf Board</option>
+              <option value="plum">Plum Studio Sheet</option>
+            </select>
+          </label>
+
+          <label class="muted">
+            Font:
+            <select id="guide-font-select">
+              <option value='"Trebuchet MS", sans-serif'>Playful Sans</option>
+              <option value='Georgia, serif'>Classic Serif</option>
+              <option value='"Courier New", monospace'>Code Mono</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="recipe-guide"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Starting guide toggle
+    const toggleGuideBannerBtn = document.getElementById("toggle-guide-banner-btn");
+    const howtoBody = document.getElementById("howto-body");
+    toggleGuideBannerBtn.addEventListener("click", () => {
+      const isHidden = howtoBody.style.display === "none";
+      howtoBody.style.display = isHidden ? "block" : "none";
+      toggleGuideBannerBtn.textContent = isHidden ? "Hide Guide" : "Show Guide";
+    });
+
+    // 1. Moving background shapes
+    const bgContainer = document.getElementById("moving-bg");
+    const shapeConfigs = [
+      { size: 110, top: "8%", left: "6%", delay: "0s" },
+      { size: 75, top: "24%", left: "78%", delay: "-3s" },
+      { size: 140, top: "65%", left: "12%", delay: "-6s" },
+      { size: 90, top: "74%", left: "82%", delay: "-9s" },
+      { size: 65, top: "45%", left: "48%", delay: "-4s" }
+    ];
+    shapeConfigs.forEach((cfg) => {
+      const div = document.createElement("div");
+      div.className = "bg-shape";
+      div.style.width = `${cfg.size}px`;
+      div.style.height = `${cfg.size}px`;
+      div.style.top = cfg.top;
+      div.style.left = cfg.left;
+      div.style.animationDelay = cfg.delay;
+      bgContainer.appendChild(div);
+    });
+
+    // 2. Camera follows pointer/touch and scroll
+    const cameraStage = document.getElementById("camera-stage");
+    let targetCamX = 0;
+    let targetCamY = 0;
+
+    function updateCamera() {
+      const scrollShift = Math.min(window.scrollY * 0.04, 18);
+      cameraStage.style.setProperty("--cam-x", `${targetCamX.toFixed(1)}px`);
+      cameraStage.style.setProperty("--cam-y", `${(targetCamY - scrollShift).toFixed(1)}px`);
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetCamX = -nx * 14;
+      targetCamY = -ny * 10;
+      updateCamera();
+    }, { passive: true });
+
+    window.addEventListener("scroll", updateCamera, { passive: true });
+
+    // 3. Game State
+    const state = {
+      points: 10,
+      coins: 0,
+      shopOpen: false,
+      selectedCategory: "Japanese Food",
+      inventory: {
+        "Fresh Milk": 3,
+        "Short-Grain Rice": 3,
+        "Nori & Sesame": 2,
+        "Flour & Sugar": 3,
+        "Bananas & Berries": 2
+      },
+      prices: {
+        "Japanese Food": 6,
+        "Milk Shakes & Smoothies": 5,
+        "Bakery & Sweets": 5
+      }
+    };
+
+    const shopItems = [
+      { name: "Fresh Milk", cost: 4, desc: "Creamy milk for shakes and baking." },
+      { name: "Short-Grain Rice", cost: 5, desc: "Great for rice bowls and sushi rolls." },
+      { name: "Nori & Sesame", cost: 5, desc: "Savory toppings for Japanese dishes." },
+      { name: "Flour & Sugar", cost: 4, desc: "Basic baking ingredients for sweet treats." },
+      { name: "Bananas & Berries", cost: 5, desc: "Fruit mix-ins for smoothies and bowls." },
+      { name: "Shiny Display Sign", cost: 8, desc: "Special store decoration (+2 bonus coins on sales)." }
+    ];
+
+    const foodCategories = {
+      "Japanese Food": {
+        dishName: "Crispy Rice & Sesame Bowl",
+        needs: ["Short-Grain Rice", "Nori & Sesame"],
+        steps: [
+          "Rinse and cook the short-grain rice until soft and fluffy.",
+          "Warm a little oil in a pan and lightly toast the rice for crunch.",
+          "Top with torn nori strips and toasted sesame seeds before serving."
+        ]
+      },
+      "Milk Shakes & Smoothies": {
+        dishName: "Berry Milk Shake",
+        needs: ["Fresh Milk", "Bananas & Berries"],
+        steps: [
+          "Add cold fresh milk to your blender cup.",
+          "Drop in sliced bananas and berries.",
+          "Blend until smooth and pour into a chilled cup."
+        ]
+      },
+      "Bakery & Sweets": {
+        dishName: "Sweet Milk Biscuits",
+        needs: ["Fresh Milk", "Flour & Sugar"],
+        steps: [
+          "Mix flour and sugar together in a bowl.",
+          "Stir in fresh milk until a soft dough forms.",
+          "Shape into rounds and bake until lightly golden."
+        ]
+      }
+    };
+
+    const milkQuestions = [
+      {
+        q: "What is pasteurization?",
+        options: [
+          "Heating milk gently to kill harmful germs",
+          "Turning milk into solid metal",
+          "Adding salt to make milk turn blue"
+        ],
+        answer: 0,
+        fact: "Pasteurization warms milk safely so germs are reduced while keeping nutrients."
+      },
+      {
+        q: "Which main protein is found in milk and helps build curds in cheese?",
+        options: ["Casein", "Chlorophyll", "Keratin"],
+        answer: 0,
+        fact: "Casein is a main protein in milk that clumps together when acid or rennet is added."
+      },
+      {
+        q: "What does homogenization do to milk?",
+        options: [
+          "Breaks fat droplets into tiny sizes so cream stays mixed",
+          "Freezes milk into dry ice",
+          "Removes all water from milk"
+        ],
+        answer: 0,
+        fact: "Homogenization keeps tiny fat droplets evenly spread through the milk."
+      },
+      {
+        q: "What natural sugar is found in milk?",
+        options: ["Lactose", "Fructose", "Starch"],
+        answer: 0,
+        fact: "Lactose is the natural sugar found in milk."
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+
+    function renderStats() {
+      document.getElementById("points-count").textContent = state.points;
+      document.getElementById("coins-count").textContent = state.coins;
+    }
+
+    // Store Name
+    const nameInput = document.getElementById("store-name-input");
+    const nameDisplay = document.getElementById("store-name-display");
+    document.getElementById("save-name-btn").addEventListener("click", () => {
+      const clean = nameInput.value.trim();
+      if (clean) {
+        nameDisplay.textContent = clean;
+      }
+    });
+
+    // Preset & Custom Theme Logic
+    const presetThemes = ["chill", "warm", "berry", "mint", "sunset", "galaxy", "citrus", "retro"];
+    const activeThemeLabel = document.getElementById("active-theme-label");
+    const customThemeInput = document.getElementById("custom-theme-input");
+    const applyCustomThemeBtn = document.getElementById("apply-custom-theme-btn");
+
+    function clearCustomInlineTheme() {
+      const root = document.documentElement;
+      ["--bg-1", "--bg-2", "--panel", "--text", "--muted", "--accent", "--accent-2", "--border"].forEach((prop) => {
+        root.style.removeProperty(prop);
+      });
+    }
+
+    function applyPresetTheme(themeName) {
+      clearCustomInlineTheme();
+      document.body.className = `theme-${themeName}`;
+      const label = themeName.charAt(0).toUpperCase() + themeName.slice(1);
+      activeThemeLabel.textContent = `Active: ${label}`;
+    }
+
+    function hashWord(word) {
+      let h = 2166136261;
+      for (let i = 0; i < word.length; i++) {
+        h ^= word.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function applyWordTheme(rawWord) {
+      const cleaned = rawWord.trim();
+      if (!cleaned) return;
+
+      const lower = cleaned.toLowerCase();
+      if (presetThemes.includes(lower)) {
+        applyPresetTheme(lower);
+        return;
+      }
+
+      const seed = hashWord(lower);
+      const hue1 = seed % 360;
+      const hue2 = (hue1 + 48) % 360;
+      const accentHue = (hue1 + 195) % 360;
+      const accent2Hue = (hue1 + 115) % 360;
+      const isDark = seed % 5 === 0;
+
+      document.body.className = "";
+      const root = document.documentElement;
+      root.style.setProperty("--bg-1", isDark ? `hsl(${hue1}, 42%, 18%)` : `hsl(${hue1}, 85%, 90%)`);
+      root.style.setProperty("--bg-2", isDark ? `hsl(${hue2}, 42%, 22%)` : `hsl(${hue2}, 85%, 91%)`);
+      root.style.setProperty("--panel", isDark ? `hsl(${hue1}, 28%, 24%)` : "#ffffff");
+      root.style.setProperty("--text", isDark ? "#f8fafc" : `hsl(${hue1}, 45%, 16%)`);
+      root.style.setProperty("--muted", isDark ? "#cbd5e1" : `hsl(${hue1}, 30%, 38%)`);
+      root.style.setProperty("--accent", `hsl(${accentHue}, 75%, 48%)`);
+      root.style.setProperty("--accent-2", `hsl(${accent2Hue}, 70%, 42%)`);
+      root.style.setProperty("--border", isDark ? `hsl(${hue1}, 30%, 36%)` : `hsl(${hue1}, 55%, 78%)`);
+
+      activeThemeLabel.textContent = `Active: ${cleaned}`;
+    }
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyPresetTheme(btn.dataset.theme);
+      });
+    });
+
+    applyCustomThemeBtn.addEventListener("click", () => {
+      applyWordTheme(customThemeInput.value);
+    });
+
+    customThemeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        applyWordTheme(customThemeInput.value);
+      }
+    });
+
+    // Render Question
+    function loadQuestion(index) {
+      const item = milkQuestions[index % milkQuestions.length];
+      document.getElementById("quiz-question").innerHTML = `<strong>${item.q}</strong>`;
+      const optionsBox = document.getElementById("quiz-options");
+      const feedback = document.getElementById("quiz-feedback");
+      feedback.textContent = "";
+      optionsBox.innerHTML = "";
+
+      item.options.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "secondary";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          if (idx === item.answer) {
+            state.points += 5;
+            renderStats();
+            feedback.style.color = "var(--accent-2)";
+            feedback.textContent = `+5 Points! ${item.fact}`;
+          } else {
+            feedback.style.color = "var(--accent)";
+            feedback.textContent = `Not quite! Hint: ${item.fact}`;
+          }
+        });
+        optionsBox.appendChild(b);
+      });
+    }
+
+    document.getElementById("next-question-btn").addEventListener("click", () => {
+      currentQuestionIndex += 1;
+      loadQuestion(currentQuestionIndex);
+    });
+
+    // Switch between Inventory and Upgrade Store
+    const toggleShopBtn = document.getElementById("toggle-shop-btn");
+    function renderModeCard(statusMessage = "") {
+      const heading = document.getElementById("mode-heading");
+      const subtext = document.getElementById("mode-subtext");
+      const statusEl = document.getElementById("mode-status");
+      const content = document.getElementById("mode-content");
+      statusEl.textContent = statusMessage;
+      content.innerHTML = "";
+
+      if (!state.shopOpen) {
+        toggleShopBtn.textContent = "Switch to Upgrade Store";
+        heading.textContent = "Store Inventory";
+        subtext.textContent = "All ingredients and items currently in your store:";
+        Object.entries(state.inventory).forEach(([itemName, qty]) => {
+          const box = document.createElement("div");
+          box.className = "item-box";
+          box.innerHTML = `<strong>${itemName}</strong><div class="muted">Amount: ${qty}</div>`;
+          content.appendChild(box);
+        });
+      } else {
+        toggleShopBtn.textContent = "Back to Inventory";
+        heading.textContent = "Upgrade Store (Buy With Points)";
+        subtext.textContent = "Spend your Milk Science points on ingredients and store upgrades:";
+        shopItems.forEach((item) => {
+          const box = document.createElement("div");
+          box.className = "item-box";
+          const buyBtn = document.createElement("button");
+          buyBtn.type = "button";
+          buyBtn.textContent = `Buy (${item.cost} pts)`;
+          buyBtn.addEventListener("click", () => {
+            if (state.points >= item.cost) {
+              state.points -= item.cost;
+              state.inventory[item.name] = (state.inventory[item.name] || 0) + 1;
+              renderStats();
+              renderFoodMaker();
+              renderModeCard(`Bought ${item.name}!`);
+            } else {
+              renderModeCard("Not enough points! Answer more Milk Science questions.");
+            }
+          });
+          box.innerHTML = `<strong>${item.name}</strong><div class="muted">${item.desc}</div>`;
+          box.appendChild(buyBtn);
+          content.appendChild(box);
+        });
+      }
+    }
+
+    toggleShopBtn.addEventListener("click", () => {
+      state.shopOpen = !state.shopOpen;
+      renderModeCard();
+    });
+
+    // Food Categories & Maker
+    const catButtonsContainer = document.getElementById("food-category-buttons");
+    const makerArea = document.getElementById("food-maker-area");
+
+    function renderCategoryButtons() {
+      catButtonsContainer.innerHTML = "";
+      Object.keys(foodCategories).forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = cat;
+        btn.className = state.selectedCategory === cat ? "active-tab" : "secondary";
+        btn.addEventListener("click", () => {
+          state.selectedCategory = cat;
+          renderCategoryButtons();
+          renderFoodMaker();
+          renderGuide();
+        });
+        catButtonsContainer.appendChild(btn);
+      });
+    }
+
+    function renderFoodMaker() {
+      const cat = state.selectedCategory;
+      const info = foodCategories[cat];
+      const hasIngredients = info.needs.every((ing) => (state.inventory[ing] || 0) > 0);
+
+      makerArea.innerHTML = `
+        <div class="item-box">
+          <strong>Selected Type: ${cat}</strong>
+          <div class="muted">Dish: ${info.dishName}</div>
+          <div class="muted">Needs: ${info.needs.join(" + ")}</div>
+          <div class="price-row">
+            <label class="muted">
+              Price (coins):
+              <input id="dish-price-input" class="price-input" type="number" min="1" max="99" value="${state.prices[cat]}" />
+            </label>
+            <button id="sell-dish-btn" class="green" type="button">Make &amp; Sell Dish</button>
+          </div>
+          <div id="sell-status" class="muted" style="margin-top: 8px;"></div>
+        </div>
+      `;
+
+      const priceInput = document.getElementById("dish-price-input");
+      priceInput.addEventListener("change", () => {
+        const val = parseInt(priceInput.value, 10);
+        state.prices[cat] = Number.isFinite(val) && val > 0 ? val : 1;
+        priceInput.value = state.prices[cat];
+      });
+
+      const sellBtn = document.getElementById("sell-dish-btn");
+      const sellStatus = document.getElementById("sell-status");
+      if (!hasIngredients) {
+        sellStatus.textContent = "Missing ingredients! Open the Upgrade Store to buy more.";
+      }
+
+      sellBtn.addEventListener("click", () => {
+        const canMake = info.needs.every((ing) => (state.inventory[ing] || 0) > 0);
+        if (!canMake) {
+          sellStatus.textContent = "You need more ingredients in your inventory first.";
+          return;
+        }
+        info.needs.forEach((ing) => {
+          state.inventory[ing] -= 1;
+        });
+        const bonus = (state.inventory["Shiny Display Sign"] || 0) > 0 ? 2 : 0;
+        const earned = state.prices[cat] + bonus;
+        state.coins += earned;
+        renderStats();
+        if (!state.shopOpen) renderModeCard();
+        renderFoodMaker();
+        document.getElementById("sell-status").textContent =
+          `Sold ${info.dishName} for ${earned} coins${bonus ? " (includes +2 sign bonus)" : ""}!`;
+      });
+    }
+
+    // Custom Guide Styling & Instructions
+    const guideEl = document.getElementById("recipe-guide");
+    const guideStyleSelect = document.getElementById("guide-style-select");
+    const guideFontSelect = document.getElementById("guide-font-select");
+
+    const guideThemes = {
+      sunny: { bg: "#fffdf5", border: "#eab308" },
+      ocean: { bg: "#eff6ff", border: "#3b82f6" },
+      forest: { bg: "#f0fdf4", border: "#22c55e" },
+      plum: { bg: "#faf5ff", border: "#a855f7" }
+    };
+
+    function renderGuide() {
+      const cat = state.selectedCategory;
+      const info = foodCategories[cat];
+      const theme = guideThemes[guideStyleSelect.value] || guideThemes.sunny;
+
+      guideEl.style.background = theme.bg;
+      guideEl.style.borderColor = theme.border;
+      guideEl.style.fontFamily = guideFontSelect.value;
+
+      const stepsHtml = info.steps.map((step) => `<li>${step}</li>`).join("");
+      guideEl.innerHTML = `
+        <h3 style="margin-top: 0;">How to Make: ${info.dishName}</h3>
+        <p class="muted" style="margin: 4px 0 10px;">Category: ${cat}</p>
+        <ol style="margin: 0; padding-left: 20px; line-height: 1.5;">
+          ${stepsHtml}
+        </ol>
+      `;
+    }
+
+    guideStyleSelect.addEventListener("change", renderGuide);
+    guideFontSelect.addEventListener("change", renderGuide);
+
+    // Initialize game
+    renderStats();
+    loadQuestion(0);
+    renderModeCard();
+    renderCategoryButtons();
+    renderFoodMaker();
+    renderGuide();
+  </script>
+</body>
+</html>
