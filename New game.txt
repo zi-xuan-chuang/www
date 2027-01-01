@@ -1,0 +1,408 @@
+Good one
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milk &amp; Food Store</title>
+  <style>
+    :root {
+      --bg-1: #dff3ff;
+      --bg-2: #f5f0ff;
+      --panel: #ffffff;
+      --text: #1c2430;
+      --muted: #556275;
+      --accent: #2b7de9;
+      --accent-2: #16a34a;
+      --border: #d7e2ee;
+      --guide-bg: #fffdf5;
+      --guide-border: #eab308;
+      --guide-font: "Trebuchet MS", sans-serif;
+    }
+
+    body.theme-chill {
+      --bg-1: #d9f2ff;
+      --bg-2: #e6fff7;
+      --panel: #ffffff;
+      --text: #152636;
+      --muted: #4b657a;
+      --accent: #0ea5e9;
+      --accent-2: #0d9488;
+      --border: #c5e3f2;
+    }
+
+    body.theme-warm {
+      --bg-1: #ffe8d6;
+      --bg-2: #fff6cc;
+      --panel: #fffdf9;
+      --text: #331d11;
+      --muted: #755038;
+      --accent: #ea580c;
+      --accent-2: #ca8a04;
+      --border: #f3d5b5;
+    }
+
+    body.theme-berry {
+      --bg-1: #ffe0f0;
+      --bg-2: #ede4ff;
+      --panel: #fffafd;
+      --text: #2d162c;
+      --muted: #6e476b;
+      --accent: #db2777;
+      --accent-2: #7c3aed;
+      --border: #f2cde3;
+    }
+
+    body.theme-mint {
+      --bg-1: #dcfce7;
+      --bg-2: #e0f7fa;
+      --panel: #fbfffd;
+      --text: #132a22;
+      --muted: #466b5d;
+      --accent: #16a34a;
+      --accent-2: #0284c7;
+      --border: #bde8cf;
+    }
+
+    body.theme-sunset {
+      --bg-1: #ffd6cc;
+      --bg-2: #fce1ff;
+      --panel: #fffbfa;
+      --text: #381824;
+      --muted: #7a4559;
+      --accent: #f43f5e;
+      --accent-2: #f97316;
+      --border: #f5c2d1;
+    }
+
+    body.theme-galaxy {
+      --bg-1: #231942;
+      --bg-2: #1b263b;
+      --panel: #2b2d42;
+      --text: #f8f9fa;
+      --muted: #cbd5e1;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --border: #4a4e69;
+    }
+
+    body.theme-citrus {
+      --bg-1: #fef9c3;
+      --bg-2: #ecfccb;
+      --panel: #fffff7;
+      --text: #292f12;
+      --muted: #5c6828;
+      --accent: #65a30d;
+      --accent-2: #eab308;
+      --border: #d9f99d;
+    }
+
+    body.theme-retro {
+      --bg-1: #ffedd5;
+      --bg-2: #e0e7ff;
+      --panel: #fffef9;
+      --text: #1e1b4b;
+      --muted: #4c4675;
+      --accent: #4f46e5;
+      --accent-2: #e11d48;
+      --border: #c7d2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Moving background layer */
+    #moving-bg {
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-shape {
+      position: absolute;
+      border-radius: 24px;
+      opacity: 0.35;
+      background: var(--accent);
+      animation: drift 16s infinite ease-in-out alternate;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      100% { transform: translate(36px, -28px) rotate(14deg); }
+    }
+
+    /* Camera rig that follows mouse + scroll */
+    #camera-stage {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      transform: translate3d(var(--cam-x, 0px), var(--cam-y, 0px), 0);
+      transition: transform 0.16s ease-out;
+    }
+
+    header.store-header {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .store-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #store-name-display {
+      margin: 0;
+      font-size: 1.7rem;
+    }
+
+    input[type="text"], input[type="number"] {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--bg-1);
+      border: 2px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .theme-row, .custom-theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      background: var(--accent);
+      color: #ffffff;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    button.green {
+      background: var(--accent-2);
+    }
+
+    button.active-tab {
+      outline: 3px solid var(--text);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      font-weight: bold;
+      min-height: 22px;
+    }
+
+    .shop-list, .inv-list, .food-buttons, .dish-choice-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dish-list-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg-1);
+    }
+
+    .item-box {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--bg-1);
+      flex: 1 1 180px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-input {
+      width: 72px;
+      padding: 5px 8px !important;
+      font-weight: bold;
+    }
+
+    /* Customizable Recipe Guide */
+    #recipe-guide {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--guide-bg);
+      border: 3px solid var(--guide-border);
+      font-family: var(--guide-font);
+      color: #1f2937;
+    }
+
+    .guide-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="theme-chill">
+  <div id="moving-bg" aria-hidden="true"></div>
+
+  <div id="camera-stage">
+    <header class="store-header">
+      <div>
+        <div class="store-title-wrap">
+          <h1 id="store-name-display">Sunny Milk &amp; Food Shop</h1>
+          <input id="store-name-input" type="text" maxlength="36" value="Sunny Milk &amp; Food Shop" aria-label="Choose your store name" />
+          <button id="save-name-btn" type="button">Set Name</button>
+        </div>
+
+        <div class="theme-row">
+          <span class="muted"><strong>Store Theme:</strong></span>
+          <button type="button" class="secondary theme-btn" data-theme="chill">Chill</button>
+          <button type="button" class="secondary theme-btn" data-theme="warm">Warm</button>
+          <button type="button" class="secondary theme-btn" data-theme="berry">Berry</button>
+          <button type="button" class="secondary theme-btn" data-theme="mint">Mint</button>
+          <button type="button" class="secondary theme-btn" data-theme="sunset">Sunset</button>
+          <button type="button" class="secondary theme-btn" data-theme="galaxy">Galaxy</button>
+          <button type="button" class="secondary theme-btn" data-theme="citrus">Citrus</button>
+          <button type="button" class="secondary theme-btn" data-theme="retro">Retro</button>
+        </div>
+
+        <div class="custom-theme-row">
+          <input id="custom-theme-input" type="text" maxlength="24" placeholder="Type any theme word..." aria-label="Type a custom theme word" />
+          <button id="apply-custom-theme-btn" type="button">Apply Theme</button>
+          <span id="active-theme-label" class="muted">Active: Chill</span>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="pill">Points: <span id="points-count">10</span></div>
+        <div class="pill">Coins Earned: <span id="coins-count">0</span></div>
+        <button id="toggle-shop-btn" class="green" type="button">Switch to Upgrade Store</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- Milk Science Quiz Card -->
+      <section class="card" id="quiz-card">
+        <h2>Milk Science Lab (Earn Points)</h2>
+        <p class="muted">Answer milk science questions to earn points, then open the Upgrade Store to buy cool items and ingredients.</p>
+        <p id="quiz-question"><strong>Loading question...</strong></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <button id="next-question-btn" class="secondary" type="button" style="margin-top: 8px;">New Question</button>
+      </section>
+
+      <!-- Upgrade Store / Inventory Switcher Card -->
+      <section class="card" id="store-or-inv-card">
+        <h2 id="mode-heading">Store Inventory</h2>
+        <p class="muted" id="mode-subtext">Everything you own for your store is listed here.</p>
+        <div id="mode-content" class="shop-list"></div>
+      </section>
+    </div>
+
+    <div class="grid-main">
+      <!-- Food Categories
