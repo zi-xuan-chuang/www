@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Store Tycoon!</title>
+  <style>
+    :root {
+      --bg: #fff8e7;
+      --card: #ffffff;
+      --primary: #ff6b35;
+      --primary-dark: #d94e1f;
+      --accent: #2ec4b6;
+      --text: #1f2937;
+      --muted: #5b6575;
+      --border: #ffd6a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: linear-gradient(180deg, #fff3d1 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 2.2rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+    }
+
+    .sound-btn {
+      background: #eefbf9;
+      color: #0f766e;
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .sound-btn:hover {
+      background: #d5f5f0;
+    }
+
+    .instructions {
+      margin: 0 0 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: #fff1e6;
+      border: 1.5px solid #ffad75;
+      color: #9a3412;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: #ffe0c7;
+    }
+
+    .open-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--primary-dark);
+      transition: transform 0.08s ease;
+    }
+
+    .open-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    #result-box {
+      display: none;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    #result-box h2 {
+      margin-top: 0;
+      color: #0f766e;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .play-again-btn {
+      margin-top: 12px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍔 Food Store Tycoon!</h1>
+      <p>You are the owner, chef, and boss. Follow Steps 1–4 and open your shop for the day!</p>
+    </header>
+
+    <!-- STEP 1 -->
+    <section class="step-card">
+      <div class="step-header">
+        <h2 class="step-title">Step 1: Name Your Store</h2>
+        <button type="button" class="sound-btn" onclick="playBell()">🔔 Play Ding-Dong</button>
+      </div>
+      <p class="instructions">
+        <strong>Instructions:</strong> Type a fun name for your food store—silly, fancy, or named after your favorite food—or click an idea below.
+      </p>
+      <input id="store-name" type="text" placeholder="Example: The Crispy Taco Hut" maxlength="50" />
+      <div class="chips">
+        <button type="button" class="chip" onclick="setValue('store-name', 'The Crispy Taco Hut')">The Crispy Taco Hut</button>
+        <button type="button" class="chip" onclick="setValue('store-name', 'Super Berry Barn')">Super Berry Barn</button>
+        <button type="button" class="chip" onclick="setValue('store-name', 'Giga Waffle Castle')">Giga Waffle Castle</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card">
+      <div class="step-header">
+        <h2 class="step-title">Step 2: Choose What You Sell</h2>
+        <button type="button" class="sound-btn" onclick="playPop()">📦 Play Whoosh-Pop</button>
+      </div>
+      <p class="instructions">
+        <strong>Instructions:</strong> Pick the main food item your store will sell today.
+      </p>
+      <select id="food-item">
+        <option value="Rainbow Pancakes">Rainbow Pancakes</option>
+        <option value="Crunch Nachos">Crunch Nachos</option>
+        <option value="Fizzy Fruit Smoothies">Fizzy Fruit Smoothies</option>
+        <option value="Mega Cheese Pretzels">Mega Cheese Pretzels</option>
+      </select>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card">
+      <div class="step-header">
+        <h2 class="step-title">Step 3: Decide How You Make It</h2>
+        <button type="button" class="sound-btn" onclick="playKitchen()">🍳 Play Sizzle-Whir</button>
+      </div>
+      <p class="instructions">
+        <strong>Instructions:</strong> Tell how you make your food (bake, blend, fry, or stack) and add a secret ingredient if you want!
+      </p>
+      <input id="make-method" type="text" placeholder="Example: Flip on a hot griddle with secret star-fruit syrup" maxlength="90" />
+      <div class="chips">
+        <button type="button" class="chip" onclick="setValue('make-method', 'Flip on a hot griddle with secret star-fruit syrup')">Hot griddle + star-fruit syrup</button>
+        <button type="button" class="chip" onclick="setValue('make-method', 'Blend ice-cold with secret sparkling lime')">Cold blend + sparkling lime</button>
+        <button type="button" class="chip" onclick="setValue('make-method', 'Bake golden crispy with secret honey-chili dust')">Crispy bake + honey-chili dust</button>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step-card">
+      <div class="step-header">
+        <h2 class="step-title">Step 4: Set Your Price</h2>
+        <button type="button" class="sound-btn" onclick="playChaChing()">💰 Play Cha-Ching</button>
+      </div>
+      <p class="instructions">
+        <strong>Instructions:</strong> Choose how much one serving costs. Lower prices bring more hungry shoppers; higher prices earn more per item if shoppers think it is worth it.
+      </p>
+      <select id="price">
+        <option value="2">$2 — Budget Deal (Lots of customers!)</option>
+        <option value="5" selected>$5 — Classic Price (Balanced crowds)</option>
+        <option value="10">$10 — Fancy Treat (Big money per sale, picky buyers)</option>
+      </select>
+    </section>
+
+    <button type="button" class="open-btn" onclick="openStore()">🚀 Open Your Store for Day 1!</button>
+
+    <section id="result-box" aria-live="polite">
+      <h2 id="result-title">Day 1 Report</h2>
+      <p id="result-story"></p>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">Customers Served</div>
+          <div class="stat-value" id="stat-customers">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Price Per Serving</div>
+          <div class="stat-value" id="stat-price">$0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total Earned</div>
+          <div class="stat-value" id="stat-earned">$0</div>
+        </div>
+      </div>
+      <p id="result-tip"></p>
+      <button type="button" class="play-again-btn" onclick="resetGame()">Play Another Day</button>
+    </section>
+  </div>
+
+  <script>
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", startOffset = 0, gainPeak = 0.15) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    // Step 1: Ding-dong!
+    function playBell() {
+      playTone(784, 0.25, "sine", 0, 0.16);     // G5
+      playTone(587.33, 0.35, "sine", 0.22, 0.16); // D5
+    }
+
+    // Step 2: Whoosh-pop!
+    function playPop() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    // Step 3: Sizzle-whir-chop!
+    function playKitchen() {
+      playTone(260, 0.14, "sawtooth", 0.00, 0.08);
+      playTone(340, 0.14, "sawtooth", 0.14, 0.08);
+      playTone(520, 0.18, "square", 0.28, 0.07);
+    }
+
+    // Step 4: Cha-ching!
+    function playChaChing() {
+      playTone(987.77, 0.12, "triangle", 0.00, 0.15); // B5
+      playTone(1318.51, 0.35, "sine", 0.11, 0.18);     // E6
+    }
+
+    function setValue(id, val) {
+      document.getElementById(id).value = val;
+      playPop();
+    }
+
+    function openStore() {
+      const rawName = document.getElementById("store-name").value.trim();
+      const storeName = rawName || "The Mystery Snack Shack";
+      const food = document.getElementById("food-item").value;
+      const rawMethod = document.getElementById("make-method").value.trim();
+      const method = rawMethod || "cook with care and a dash of magic";
+      const price = Number(document.getElementById("price").value);
+
+      playBell();
+      setTimeout(() => {
+        playKitchen();
+      }, 350);
+      setTimeout(() => {
+        playChaChing();
+      }, 750);
+
+      let minCust = 10;
+      let maxCust = 20;
+      if (price === 2) {
+        minCust = 18;
+        maxCust = 30;
+      } else if (price === 10) {
+        minCust = 5;
+        maxCust = 13;
+      }
+
+      const secretBonus = method.toLowerCase().includes("secret") ? 3 : 0;
+      const customers = Math.floor(Math.random() * (maxCust - minCust + 1)) + minCust + secretBonus;
+      const earned = customers * price;
+
+      document.getElementById("result-title").textContent = `🎉 ${storeName} — Day 1 Results!`;
+      document.getElementById("result-story").textContent =
+        `You opened ${storeName} selling ${food} ($${price} each). In the kitchen, you ${method}. ` +
+        `${customers} hungry customers stopped by and loved what you made!`;
+
+      document.getElementById("stat-customers").textContent = customers;
+      document.getElementById("stat-price").textContent = `$${price}`;
+      document.getElementById("stat-earned").textContent = `$${earned}`;
+
+      let tip = "";
+      if (price === 2) {
+        tip = "Tip: A low price brought big crowds! Try testing $5 or $10 tomorrow to see if you earn even more per customer.";
+      } else if (price === 10) {
+        tip = "Tip: High prices can pay off big when shoppers love your recipe! Adding a 'secret' ingredient also gives an extra customer boost.";
+      } else {
+        tip = "Tip: A middle price kept lines moving and paid solid money. Try changing your recipe or price for Day 2!";
+      }
+      document.getElementById("result-tip").textContent = tip;
+
+      const box = document.getElementById("result-box");
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetGame() {
+      playPop();
+      document.getElementById("result-box").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
